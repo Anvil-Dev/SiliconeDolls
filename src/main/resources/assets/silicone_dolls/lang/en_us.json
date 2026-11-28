@@ -100,5 +100,8 @@
   "silicone_dolls.rolling_gate.rule.fake_player_name_suffix.desc": "Fake player name suffix",
 
   "silicone_dolls.rolling_gate.rule.fake_player_spawn_no_knockback": "Fake Player Spawn No Knockback",
-  "silicone_dolls.rolling_gate.rule.fake_player_spawn_no_knockback.desc": "Remove the knockback, burning time and falling distance when fake players respawning"
+  "silicone_dolls.rolling_gate.rule.fake_player_spawn_no_knockback.desc": "Remove the knockback, burning time and falling distance when fake players respawning",
+
+  "silicone_dolls.rolling_gate.rule.fake_player_exclude_sleep_count": "Fake Player Sleep Count",
+  "silicone_dolls.rolling_gate.rule.fake_player_exclude_sleep_count.desc": "Exclude fake players from the player sleeping percentage counting"
 }
