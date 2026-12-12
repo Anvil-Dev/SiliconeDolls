@@ -100,5 +100,8 @@
   "silicone_dolls.rolling_gate.rule.fake_player_name_suffix.desc": "假玩家名称后缀",
 
   "silicone_dolls.rolling_gate.rule.fake_player_spawn_no_knockback": "假玩家生成无击退",
-  "silicone_dolls.rolling_gate.rule.fake_player_spawn_no_knockback.desc": "假玩家生成时不会保留上一次的击退、着火时间，摔落距离"
+  "silicone_dolls.rolling_gate.rule.fake_player_spawn_no_knockback.desc": "假玩家生成时不会保留上一次的击退、着火时间，摔落距离",
+
+  "silicone_dolls.rolling_gate.rule.fake_player_exclude_sleep_count": "假玩家不计入睡眠比例",
+  "silicone_dolls.rolling_gate.rule.fake_player_exclude_sleep_count.desc": "将假玩家从玩家睡眠比例 (playersSleepingPercentage) 计数中剔除"
 }

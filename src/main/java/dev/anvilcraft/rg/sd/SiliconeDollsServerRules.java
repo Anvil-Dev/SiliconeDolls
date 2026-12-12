@@ -126,4 +126,11 @@ public class SiliconeDollsServerRules {
         validator = RGValidator.BooleanValidator.class
     )
     public static boolean fakePlayerSpawnNoKnockback = false;
+
+    @Rule(
+        allowed = {"true", "false"},
+        categories = SiliconeDolls.MODID,
+        validator = RGValidator.BooleanValidator.class
+    )
+    public static boolean fakePlayerExcludeSleepCount = false;
 }
