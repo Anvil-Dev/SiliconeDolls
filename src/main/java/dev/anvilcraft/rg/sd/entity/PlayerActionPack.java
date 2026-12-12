@@ -142,7 +142,7 @@ public class PlayerActionPack {
 
     public PlayerActionPack look(float yaw, float pitch) {
         player.setYRot(yaw % 360); //setYaw
-        player.setXRot(Mth.clamp(pitch, -90, 90)); // setPitch
+        player.setXRot(Math.clamp(pitch, -90.0F, 90.0F)); // setPitch
         // maybe player.moveTo(player.getX(), player.getY(), player.getZ(), yaw, Mth.clamp(pitch,-90.0F, 90.0F));
         return this;
     }

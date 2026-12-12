@@ -19,6 +19,7 @@ import net.minecraft.server.TickTask;
 import net.minecraft.server.level.ClientInformation;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.server.level.ServerPlayer;
+import net.minecraft.server.network.ClientDebugInfo;
 import net.minecraft.server.network.CommonListenerCookie;
 import net.minecraft.world.damagesource.DamageSource;
 import net.minecraft.world.entity.Entity;
@@ -33,6 +34,7 @@ import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.level.portal.TeleportTransition;
 import net.minecraft.world.phys.Vec2;
 import net.minecraft.world.phys.Vec3;
+import net.neoforged.neoforge.network.connection.ConnectionType;
 import org.jetbrains.annotations.NotNull;
 
 import java.util.Set;
@@ -93,11 +95,10 @@ public class FakePlayer extends ServerPlayer {
             GameProfile current = finalGP;
             FakePlayer instance = new FakePlayer(server, level, current, ClientInformation.createDefault(), false);
             instance.fixStartingPosition = () -> instance.snapTo(pos.x, pos.y, pos.z, yaw, pitch);
-            //noinspection deprecation
             server.getPlayerList().placeNewPlayer(
                 new FakeClientConnection(PacketFlow.SERVERBOUND),
                 instance,
-                new CommonListenerCookie(current, 0, instance.clientInformation(), false)
+                new CommonListenerCookie(current, 0, instance.clientInformation(), false, new ClientDebugInfo(), ConnectionType.OTHER)
             );
             instance.teleportTo(level, pos.x, pos.y, pos.z, Set.of(), yaw, pitch, true);
             instance.setHealth(20.0F);
@@ -128,11 +129,10 @@ public class FakePlayer extends ServerPlayer {
         FakePlayer playerShadow = FakePlayer.create(server, worldIn, gameprofile, player.clientInformation(), true);
         RemoteChatSession session = player.getChatSession();
         if (session != null) playerShadow.setChatSession(session);
-        //noinspection deprecation
         server.getPlayerList().placeNewPlayer(
             new FakeClientConnection(PacketFlow.SERVERBOUND),
             playerShadow,
-            new CommonListenerCookie(gameprofile, 0, player.clientInformation(), true)
+            new CommonListenerCookie(gameprofile, 0, player.clientInformation(), true, new ClientDebugInfo(), ConnectionType.OTHER)
         );
         playerShadow.setHealth(player.getHealth());
         playerShadow.connection.teleport(player.getX(), player.getY(), player.getZ(), player.getYRot(), player.getXRot());
@@ -244,8 +244,8 @@ public class FakePlayer extends ServerPlayer {
     }
 
     @Override
-    protected void checkFallDamage(double y, boolean onGround, @NotNull BlockState state, @NotNull BlockPos pos) {
-        doCheckFallDamage(0.0, y, 0.0, onGround);
+    public boolean isClientAuthoritative() {
+        return false;
     }
 
     @Override

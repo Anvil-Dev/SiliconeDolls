@@ -1,9 +1,6 @@
 package dev.anvilcraft.rg.sd.command;
 
 import com.mojang.brigadier.CommandDispatcher;
-import com.mojang.brigadier.arguments.FloatArgumentType;
-import com.mojang.brigadier.arguments.IntegerArgumentType;
-import com.mojang.brigadier.arguments.StringArgumentType;
 import com.mojang.brigadier.builder.LiteralArgumentBuilder;
 import com.mojang.brigadier.builder.RequiredArgumentBuilder;
 import com.mojang.brigadier.context.CommandContext;
@@ -21,14 +18,19 @@ import dev.anvilcraft.rg.sd.entity.PlayerActionPack;
 import dev.anvilcraft.rg.sd.init.ModCommands;
 import dev.anvilcraft.rg.sd.util.IServerPlayerInjector;
 import net.minecraft.ChatFormatting;
+import net.minecraft.commands.CommandPermissionLevels;
 import net.minecraft.commands.CommandSourceStack;
 import net.minecraft.commands.Commands;
-import net.minecraft.commands.SharedSuggestionProvider;
 import net.minecraft.commands.arguments.DimensionArgument;
+import net.minecraft.commands.arguments.FloatArgument;
 import net.minecraft.commands.arguments.GameModeArgument;
+import net.minecraft.commands.arguments.IntegerArgument;
+import net.minecraft.commands.arguments.StringArgument;
 import net.minecraft.commands.arguments.coordinates.Coordinates;
 import net.minecraft.commands.arguments.coordinates.RotationArgument;
 import net.minecraft.commands.arguments.coordinates.Vec3Argument;
+import net.minecraft.commands.suggestions.SuggestionContext;
+import net.minecraft.commands.suggestions.SuggestionProviders;
 import net.minecraft.core.Direction;
 import net.minecraft.server.MinecraftServer;
 import net.minecraft.server.level.ServerLevel;
@@ -47,7 +49,7 @@ import java.util.concurrent.CompletableFuture;
 
 public class PlayerCommand {
     public static void register(@NotNull CommandDispatcher<CommandSourceStack> dispatcher) {
-        RequiredArgumentBuilder<CommandSourceStack, String> player = Commands.argument("name", StringArgumentType.word())
+        RequiredArgumentBuilder<CommandSourceStack, String> player = Commands.argument("name", StringArgument.word())
             .suggests(PlayerCommand.suggestPlayer())
             .then(
                 Commands.literal("spawn")
@@ -69,7 +71,7 @@ public class PlayerCommand {
                                                                     .executes(PlayerCommand::spawnPlayer)
                                                                     .then(
                                                                         Commands.literal("in")
-                                                                            .requires(source -> Commands.LEVEL_GAMEMASTERS.check(source.permissions()))
+                                                                            .requires(Commands.hasPermission(CommandPermissionLevels.LEVEL_GAMEMASTERS))
                                                                             .then(
                                                                                 Commands.argument("gamemode", GameModeArgument.gameMode())
                                                                                     .executes(PlayerCommand::spawnPlayer)
@@ -88,15 +90,15 @@ public class PlayerCommand {
             )
             .then(
                 //use, jump, attack, drop, swapHands
-                Commands.argument("action", StringArgumentType.word())
-                    .suggests(PlayerCommand::suggestAction)
+                Commands.argument("action", StringArgument.word())
+                    .suggests(SuggestionProviders.serverOnly(PlayerCommand::suggestAction))
                     .executes(ctx -> actions(ctx, "once"))
                     .then(Commands.literal("once").executes(ctx -> actions(ctx, "once")))
                     .then(Commands.literal("continue").executes(ctx -> actions(ctx, "continues")))
                     .then(
                         Commands.literal("interval")
                             .then(
-                                Commands.argument("time", IntegerArgumentType.integer(1))
+                                Commands.argument("time", IntegerArgument.integer(1))
                                     .executes(ctx -> actions(ctx, "interval"))
                             )
                     )
@@ -109,7 +111,7 @@ public class PlayerCommand {
                     .then(
                         Commands.literal("interval")
                             .then(
-                                Commands.argument("time", IntegerArgumentType.integer(1))
+                                Commands.argument("time", IntegerArgument.integer(1))
                                     .executes(ctx -> sneak(ctx, "interval"))
                             )
                     )
@@ -143,22 +145,22 @@ public class PlayerCommand {
                             )
                     )
                     .then(
-                        Commands.argument("direction", StringArgumentType.word())
-                            .suggests(PlayerCommand::suggestDirection)
+                        Commands.argument("direction", StringArgument.word())
+                            .suggests(SuggestionProviders.serverOnly(PlayerCommand::suggestDirection))
                             .executes(PlayerCommand::lookDirection)
                     )
             ).then(
                 Commands.literal("turn")
                     .then(
-                        Commands.argument("x", FloatArgumentType.floatArg())
+                        Commands.argument("x", FloatArgument.floatArg())
                             .then(
-                                Commands.argument("y", FloatArgumentType.floatArg())
+                                Commands.argument("y", FloatArgument.floatArg())
                                     .executes(PlayerCommand::turn)
                             )
                     )
                     .then(
-                        Commands.argument("rotation", StringArgumentType.word())
-                            .suggests(PlayerCommand::suggestRotation)
+                        Commands.argument("rotation", StringArgument.word())
+                            .suggests(SuggestionProviders.serverOnly(PlayerCommand::suggestRotation))
                             .executes(PlayerCommand::turnRotation)
                     )
             )
@@ -166,23 +168,23 @@ public class PlayerCommand {
                 Commands.literal("dropStack")
                     .executes(PlayerCommand::dropStack)
                     .then(
-                        Commands.argument("all", StringArgumentType.word())
-                            .suggests(PlayerCommand::suggestDropStack)
+                        Commands.argument("all", StringArgument.word())
+                            .suggests(SuggestionProviders.serverOnly(PlayerCommand::suggestDropStack))
                             .executes(PlayerCommand::dropStack)
                     )
             )
             .then(
                 Commands.literal("move")
                     .then(
-                        Commands.argument("rotation", StringArgumentType.word())
-                            .suggests(PlayerCommand::suggestRotation)
+                        Commands.argument("rotation", StringArgument.word())
+                            .suggests(SuggestionProviders.serverOnly(PlayerCommand::suggestRotation))
                             .executes(PlayerCommand::move)
                     )
             )
             .then(
                 Commands.literal("hotbar")
                     .then(
-                        Commands.argument("slot", IntegerArgumentType.integer(1, 9))
+                        Commands.argument("slot", IntegerArgument.integer(1, 9))
                             .executes(PlayerCommand::hotbar)
                     )
             )
@@ -198,40 +200,40 @@ public class PlayerCommand {
         SiliconeDolls.LOGGER.info("yes_steve_model: {}", ysm);
         if (ysm != null) player.then(ysm);
         LiteralArgumentBuilder<CommandSourceStack> builder = Commands.literal("player")
-            .requires(source -> RGValidator.CommandRuleValidator.hasPermission(() -> SiliconeDollsServerRules.commandPlayer, source))
+            .requires(RGValidator.CommandRuleValidator.requirePermission(() -> SiliconeDollsServerRules.commandPlayer))
             .then(player);
         dispatcher.register(builder);
     }
 
     public static @NotNull SuggestionProvider<CommandSourceStack> suggestPlayer() {
-        return (context, builder) -> {
-            List<String> players = new ArrayList<>(context.getSource().getOnlinePlayerNames());
+        return SuggestionProviders.serverOnly((server, context, builder) -> {
+            List<String> players = new ArrayList<>(context.getSource().onlinePlayerNames());
             players.add("Alex");
             players.add("Steve");
-            return ModCommands.suggest(players).getSuggestions(context, builder);
-        };
+            return SuggestionContext.suggest(players, builder);
+        });
     }
 
-    private static @NotNull CompletableFuture<Suggestions> suggestAction(final CommandContext<CommandSourceStack> context, final SuggestionsBuilder builder) {
-        return SharedSuggestionProvider.suggest(new String[]{"jump", "use", "attack", "swapHands", "drop"}, builder);
+    private static @NotNull CompletableFuture<Suggestions> suggestAction(final MinecraftServer server, final CommandContext<? extends SuggestionContext> context, final SuggestionsBuilder builder) {
+        return SuggestionContext.suggest(new String[]{"jump", "use", "attack", "swapHands", "drop"}, builder);
     }
 
-    private static @NotNull CompletableFuture<Suggestions> suggestDirection(final CommandContext<CommandSourceStack> context, final SuggestionsBuilder builder) {
-        return SharedSuggestionProvider.suggest(new String[]{"west", "east", "north", "south", "up", "down"}, builder);
+    private static @NotNull CompletableFuture<Suggestions> suggestDirection(final MinecraftServer server, final CommandContext<? extends SuggestionContext> context, final SuggestionsBuilder builder) {
+        return SuggestionContext.suggest(new String[]{"west", "east", "north", "south", "up", "down"}, builder);
     }
 
-    private static @NotNull CompletableFuture<Suggestions> suggestRotation(final CommandContext<CommandSourceStack> context, final SuggestionsBuilder builder) {
-        return SharedSuggestionProvider.suggest(new String[]{"left", "forward", "right", "back"}, builder);
+    private static @NotNull CompletableFuture<Suggestions> suggestRotation(final MinecraftServer server, final CommandContext<? extends SuggestionContext> context, final SuggestionsBuilder builder) {
+        return SuggestionContext.suggest(new String[]{"left", "forward", "right", "back"}, builder);
     }
 
-    private static @NotNull CompletableFuture<Suggestions> suggestDropStack(final CommandContext<CommandSourceStack> context, final SuggestionsBuilder builder) {
-        return SharedSuggestionProvider.suggest(new String[]{"all"}, builder);
+    private static @NotNull CompletableFuture<Suggestions> suggestDropStack(final MinecraftServer server, final CommandContext<? extends SuggestionContext> context, final SuggestionsBuilder builder) {
+        return SuggestionContext.suggest(new String[]{"all"}, builder);
     }
 
     public static int spawnPlayer(@NotNull CommandContext<CommandSourceStack> context) {
         CommandSourceStack source = context.getSource();
         MinecraftServer server = source.getServer();
-        String name = ModCommands.getArg(context, "name", StringArgumentType::getString);
+        String name = ModCommands.getArg(context, "name", StringArgument::getString);
         if (name == null) {
             source.sendFailure(TranslationUtil.trans("silicone_dolls.commands.tips.invalid_name").withStyle(ChatFormatting.RED));
             return 0;
@@ -299,7 +301,7 @@ public class PlayerCommand {
         if (player == null) return 0;
         if (player instanceof FakePlayer) return 0;
         CommandSourceStack source = context.getSource();
-        boolean isOp = Commands.LEVEL_GAMEMASTERS.check(source.permissions());
+        boolean isOp = CommandPermissionLevels.LEVEL_GAMEMASTERS.check(source.permissions());
         Entity entity = source.getEntity();
         boolean isSelf = entity == player;
         if (!isOp && !isSelf) {
@@ -318,7 +320,7 @@ public class PlayerCommand {
     }
 
     public static int actions(@NotNull CommandContext<CommandSourceStack> context, String interval) {
-        String action = ModCommands.getArg(context, "action", StringArgumentType::getString);
+        String action = ModCommands.getArg(context, "action", StringArgument::getString);
         if (action == null) {
             return 0;
         }
@@ -332,7 +334,7 @@ public class PlayerCommand {
         if (interval.equals("interval")) {
             int time;
             try {
-                time = IntegerArgumentType.getInteger(context, "time");
+                time = IntegerArgument.getInteger(context, "time");
             } catch (IllegalArgumentException ignored) {
                 context.getSource().sendFailure(TranslationUtil.trans("silicone_dolls.commands.tips.invalid_interval").withStyle(ChatFormatting.RED));
                 return 0;
@@ -353,7 +355,7 @@ public class PlayerCommand {
         if (interval.equals("interval")) {
             int time;
             try {
-                time = IntegerArgumentType.getInteger(context, "time");
+                time = IntegerArgument.getInteger(context, "time");
             } catch (IllegalArgumentException ignored) {
                 context.getSource().sendFailure(TranslationUtil.trans("silicone_dolls.commands.tips.invalid_interval").withStyle(ChatFormatting.RED));
                 return 0;
@@ -407,7 +409,7 @@ public class PlayerCommand {
     }
 
     public static int lookDirection(@NotNull CommandContext<CommandSourceStack> context) {
-        String direction = ModCommands.getArg(context, "direction", StringArgumentType::getString);
+        String direction = ModCommands.getArg(context, "direction", StringArgument::getString);
         if (direction == null) {
             return 0;
         }
@@ -437,7 +439,7 @@ public class PlayerCommand {
     }
 
     public static int turnRotation(@NotNull CommandContext<CommandSourceStack> context) {
-        String rotation = ModCommands.getArg(context, "rotation", StringArgumentType::getString);
+        String rotation = ModCommands.getArg(context, "rotation", StringArgument::getString);
         if (rotation == null) {
             return 0;
         }
@@ -460,8 +462,8 @@ public class PlayerCommand {
         float x;
         float y;
         try {
-            x = FloatArgumentType.getFloat(context, "x");
-            y = FloatArgumentType.getFloat(context, "y");
+            x = FloatArgument.getFloat(context, "x");
+            y = FloatArgument.getFloat(context, "y");
         } catch (IllegalArgumentException ignored) {
             context.getSource().sendFailure(TranslationUtil.trans("silicone_dolls.commands.tips.invalid_rotation").withStyle(ChatFormatting.RED));
             return 0;
@@ -474,7 +476,7 @@ public class PlayerCommand {
         ServerPlayer player = getPlayerByPermission(context);
         if (player == null) return 0;
         PlayerActionPack actionPack = ((IServerPlayerInjector) player).getActionPack();
-        String s = ModCommands.getArg(context, "all", StringArgumentType::getString);
+        String s = ModCommands.getArg(context, "all", StringArgument::getString);
         if (s == null) {
             actionPack.drop(-1, true);
         } else if (s.equals("all")) {
@@ -490,7 +492,7 @@ public class PlayerCommand {
         ServerPlayer player = getPlayerByPermission(context);
         if (player == null) return 0;
         PlayerActionPack actionPack = ((IServerPlayerInjector) player).getActionPack();
-        String s = ModCommands.getArg(context, "rotation", StringArgumentType::getString);
+        String s = ModCommands.getArg(context, "rotation", StringArgument::getString);
         switch (s) {
             case "forward" -> {
                 actionPack.setForward(1.0f);
@@ -521,7 +523,7 @@ public class PlayerCommand {
         PlayerActionPack actionPack = ((IServerPlayerInjector) player).getActionPack();
         int slot;
         try {
-            slot = IntegerArgumentType.getInteger(context, "slot");
+            slot = IntegerArgument.getInteger(context, "slot");
         } catch (IllegalArgumentException ignored) {
             context.getSource().sendFailure(TranslationUtil.trans("silicone_dolls.commands.tips.invalid_slot").withStyle(ChatFormatting.RED));
             return 0;
@@ -543,7 +545,7 @@ public class PlayerCommand {
     }
 
     public static @Nullable ServerPlayer getPlayer(@NotNull CommandContext<CommandSourceStack> context) {
-        String name = ModCommands.getArg(context, "name", StringArgumentType::getString);
+        String name = ModCommands.getArg(context, "name", StringArgument::getString);
         if (name == null) {
             context.getSource().sendFailure(TranslationUtil.trans("silicone_dolls.commands.tips.invalid_name").withStyle(ChatFormatting.RED));
             return null;
@@ -570,7 +572,7 @@ public class PlayerCommand {
         if (player == null) return null;
         if (player instanceof FakePlayer fakePlayer) return fakePlayer;
         CommandSourceStack stack = context.getSource();
-        if (Commands.LEVEL_GAMEMASTERS.check(stack.permissions())) return player;
+        if (CommandPermissionLevels.LEVEL_GAMEMASTERS.check(stack.permissions())) return player;
         if (stack.getPlayer() == player) return player;
         stack.sendFailure(TranslationUtil.trans("silicone_dolls.commands.tips.no_permission", player.getName().getString()).withStyle(ChatFormatting.RED));
         return null;

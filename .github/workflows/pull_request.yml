@@ -31,7 +31,7 @@ jobs:
         uses: christian-draeger/read-properties@1.1.1
         with:
           path: gradle.properties
-          properties: 'mod_id mod_name java_version minecraft_version rolling_gate_version'
+          properties: 'mod_id mod_name java_version minecraft_version neo_version rolling_gate_version'
 
       - name: Setup Java ${{ steps.properties.outputs.java_version }}
         uses: actions/setup-java@v3.6.0
@@ -62,7 +62,10 @@ jobs:
           path: build/libs/${{ steps.properties.outputs.mod_name }}-neoforge-${{ steps.properties.outputs.minecraft_version }}-${{ steps.version.outputs.version }}.jar
 
       - name: gametest
-        uses: Anvil-Dev/dedicated-server-launch-test@26.3-neoforge
+        uses: Anvil-Dev/dedicated-server-launch-test@universal
         with:
-          mod: build/libs/${{ steps.properties.outputs.mod_name }}-neoforge-${{ steps.properties.outputs.minecraft_version }}-${{ steps.version.outputs.version }}.jar
+          minecraft_version: ${{ steps.properties.outputs.minecraft_version }}
+          mod_loader: neoforge
+          loader_version: ${{ steps.properties.outputs.neo_version }}
+          mods: build/libs/${{ steps.properties.outputs.mod_name }}-neoforge-${{ steps.properties.outputs.minecraft_version }}-${{ steps.version.outputs.version }}.jar
           extra-mods: rolling-gate:${{ steps.properties.outputs.rolling_gate_version }}
