@@ -4,6 +4,7 @@ import com.google.gson.JsonElement;
 import com.google.gson.JsonObject;
 import dev.anvilcraft.rg.RollingGate;
 import dev.anvilcraft.rg.api.RGValidator;
+import dev.anvilcraft.rg.api.event.RGRuleChangeEvent;
 import dev.anvilcraft.rg.api.event.ServerAboutToStopEvent;
 import dev.anvilcraft.rg.sd.SiliconeDolls;
 import dev.anvilcraft.rg.sd.SiliconeDollsServerRules;
@@ -17,6 +18,8 @@ import dev.anvilcraft.rg.sd.util.IClientMenuTickInjector;
 import dev.anvilcraft.rg.sd.util.RuleUtils;
 import net.minecraft.nbt.CompoundTag;
 import net.minecraft.server.MinecraftServer;
+import net.minecraft.server.TickTask;
+import net.minecraft.server.level.ServerLevel;
 import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.util.ProblemReporter;
 import net.minecraft.world.InteractionResult;
@@ -149,5 +152,18 @@ public class EventListeners {
             //noinspection ResultOfMethodCallIgnored
             file.delete();
         }
+    }
+
+    @SubscribeEvent(priority = EventPriority.LOWEST)
+    public static void onRuleChange(RGRuleChangeEvent.@NotNull Server<?> event) {
+        if (event.isCanceled()) return;
+        if (!"fakePlayerExcludeSleepCount".equals(event.getRule().name())) return;
+        MinecraftServer server = event.getServer();
+        if (server == null) return;
+        server.schedule(new TickTask(server.getTickCount(), () -> {
+            for (ServerLevel level : server.getAllLevels()) {
+                level.updateSleepingPlayerList();
+            }
+        }));
     }
 }
