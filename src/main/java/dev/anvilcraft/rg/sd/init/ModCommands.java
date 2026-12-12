@@ -6,7 +6,8 @@ import com.mojang.brigadier.suggestion.SuggestionProvider;
 import dev.anvilcraft.rg.sd.command.BotCommand;
 import dev.anvilcraft.rg.sd.command.PlayerCommand;
 import net.minecraft.commands.CommandSourceStack;
-import net.minecraft.commands.SharedSuggestionProvider;
+import net.minecraft.commands.suggestions.SuggestionContext;
+import net.minecraft.commands.suggestions.SuggestionProviders;
 import org.jetbrains.annotations.NotNull;
 import org.jetbrains.annotations.Nullable;
 
@@ -24,7 +25,7 @@ public class ModCommands {
     }
 
     public static @NotNull SuggestionProvider<CommandSourceStack> suggest(Iterable<String> strings) {
-        return (context, builder) -> SharedSuggestionProvider.suggest(strings, builder);
+        return SuggestionProviders.serverOnly((server, context, builder) -> SuggestionContext.suggest(strings, builder));
     }
 
     public static <T> @Nullable T getArg(CommandContext<CommandSourceStack> context, String name, BiFunction<CommandContext<CommandSourceStack>, String, T> getter) {

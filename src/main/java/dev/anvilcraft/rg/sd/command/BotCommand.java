@@ -3,8 +3,6 @@ package dev.anvilcraft.rg.sd.command;
 import com.google.gson.annotations.SerializedName;
 import com.mojang.authlib.GameProfile;
 import com.mojang.brigadier.CommandDispatcher;
-import com.mojang.brigadier.arguments.IntegerArgumentType;
-import com.mojang.brigadier.arguments.StringArgumentType;
 import com.mojang.brigadier.context.CommandContext;
 import com.mojang.brigadier.exceptions.CommandSyntaxException;
 import com.mojang.brigadier.suggestion.SuggestionProvider;
@@ -23,6 +21,8 @@ import net.minecraft.ChatFormatting;
 import net.minecraft.commands.CommandSourceStack;
 import net.minecraft.commands.Commands;
 import net.minecraft.commands.arguments.EntityArgument;
+import net.minecraft.commands.arguments.IntegerArgument;
+import net.minecraft.commands.arguments.StringArgument;
 import net.minecraft.core.UUIDUtil;
 import net.minecraft.network.chat.ClickEvent;
 import net.minecraft.network.chat.Component;
@@ -36,6 +36,7 @@ import net.minecraft.resources.ResourceKey;
 import net.minecraft.server.level.ClientInformation;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.server.level.ServerPlayer;
+import net.minecraft.server.network.ClientDebugInfo;
 import net.minecraft.server.network.CommonListenerCookie;
 import net.minecraft.world.entity.ai.attributes.AttributeInstance;
 import net.minecraft.world.entity.ai.attributes.Attributes;
@@ -74,55 +75,55 @@ public class BotCommand {
     public static void register(@NotNull CommandDispatcher<CommandSourceStack> dispatcher) {
         dispatcher.register(Commands.literal("bot")
             .executes(BotCommand::list)
-            .requires(source -> RGValidator.CommandRuleValidator.hasPermission(() -> SiliconeDollsServerRules.commandBot, source))
+            .requires(RGValidator.CommandRuleValidator.requirePermission(() -> SiliconeDollsServerRules.commandBot))
             .then(Commands.literal("list")
                 .executes(BotCommand::list)
-                .then(Commands.argument("page", IntegerArgumentType.integer(1)).executes(BotCommand::list)))
+                .then(Commands.argument("page", IntegerArgument.integer(1)).executes(BotCommand::list)))
             .then(Commands.literal("add")
                 .then(Commands.argument("player", EntityArgument.player())
-                    .then(Commands.argument("desc", StringArgumentType.greedyString()).executes(BotCommand::add))))
+                    .then(Commands.argument("desc", StringArgument.greedyString()).executes(BotCommand::add))))
             .then(Commands.literal("load")
-                .then(Commands.argument("player", StringArgumentType.string())
+                .then(Commands.argument("player", StringArgument.string())
                     .suggests(BotCommand.suggestBot())
                     .executes(BotCommand::load)))
             .then(Commands.literal("remove")
-                .then(Commands.argument("player", StringArgumentType.string())
+                .then(Commands.argument("player", StringArgument.string())
                     .suggests(BotCommand.suggestBot())
                     .executes(BotCommand::remove)))
             .then(Commands.literal("group")
-                .requires(source -> RGValidator.CommandRuleValidator.hasPermission(() -> SiliconeDollsServerRules.commandBot, source))
+                .requires(RGValidator.CommandRuleValidator.requirePermission(() -> SiliconeDollsServerRules.commandBot))
                 .executes(BotCommand::groupList)
                 .then(Commands.literal("create")
-                    .then(Commands.argument("name", StringArgumentType.greedyString()).executes(BotCommand::groupCreate)))
+                    .then(Commands.argument("name", StringArgument.greedyString()).executes(BotCommand::groupCreate)))
                 .then(Commands.literal("list")
                     .executes(BotCommand::groupList)
-                    .then(Commands.argument("page", IntegerArgumentType.integer(1)).executes(BotCommand::groupList)))
+                    .then(Commands.argument("page", IntegerArgument.integer(1)).executes(BotCommand::groupList)))
                 .then(Commands.literal("remove")
-                    .then(Commands.argument("name", StringArgumentType.greedyString())
+                    .then(Commands.argument("name", StringArgument.greedyString())
                         .suggests(BotCommand.suggestBotGroup())
                         .executes(BotCommand::groupRemove)))
                 .then(Commands.literal("add")
-                    .then(Commands.argument("bot", StringArgumentType.string())
+                    .then(Commands.argument("bot", StringArgument.string())
                         .suggests(BotCommand.suggestBot())
-                        .then(Commands.argument("group", StringArgumentType.greedyString())
+                        .then(Commands.argument("group", StringArgument.greedyString())
                             .suggests(BotCommand.suggestBotGroup())
                             .executes(BotCommand::groupAddBot))))
                 .then(Commands.literal("remove")
-                    .then(Commands.argument("bot", StringArgumentType.string())
+                    .then(Commands.argument("bot", StringArgument.string())
                         .suggests(BotCommand.suggestBot())
-                        .then(Commands.argument("group", StringArgumentType.greedyString())
+                        .then(Commands.argument("group", StringArgument.greedyString())
                             .suggests(BotCommand.suggestBotGroup())
                             .executes(BotCommand::groupRemoveBot))))
                 .then(Commands.literal("load")
-                    .then(Commands.argument("group", StringArgumentType.greedyString())
+                    .then(Commands.argument("group", StringArgument.greedyString())
                         .suggests(BotCommand.suggestBotGroup())
                         .executes(BotCommand::groupLoadBot)))
                 .then(Commands.literal("unload")
-                    .then(Commands.argument("group", StringArgumentType.greedyString())
+                    .then(Commands.argument("group", StringArgument.greedyString())
                         .suggests(BotCommand.suggestBotGroup())
                         .executes(BotCommand::groupUnloadBot)))
                 .then(Commands.literal("info")
-                    .then(Commands.argument("group", StringArgumentType.greedyString())
+                    .then(Commands.argument("group", StringArgument.greedyString())
                         .suggests(BotCommand.suggestBotGroup())
                         .executes(BotCommand::groupInfo)))));
     }
@@ -131,7 +132,7 @@ public class BotCommand {
         BOT_INFO.init(context);
         int page;
         try {
-            page = IntegerArgumentType.getInteger(context, "page");
+            page = IntegerArgument.getInteger(context, "page");
         } catch (IllegalArgumentException ignored) {
             page = 1;
         }
@@ -248,7 +249,7 @@ public class BotCommand {
                 BOT_INFO.server.getPlayerList().placeNewPlayer(
                     new FakeClientConnection(PacketFlow.SERVERBOUND),
                     instance,
-                    new CommonListenerCookie(current, 0, instance.clientInformation(), false, ConnectionType.OTHER)
+                    new CommonListenerCookie(current, 0, instance.clientInformation(), false, new ClientDebugInfo(), ConnectionType.OTHER)
                 );
                 instance.connection.teleport(botInfo.pos.x, botInfo.pos.y, botInfo.pos.z, botInfo.facing.y, botInfo.facing.x);
                 instance.setHealth(20.0F);
@@ -281,7 +282,7 @@ public class BotCommand {
     private static int load(CommandContext<CommandSourceStack> context) {
         BOT_INFO.init(context);
         CommandSourceStack source = context.getSource();
-        String name = ModCommands.getArg(context, "player", StringArgumentType::getString);
+        String name = ModCommands.getArg(context, "player", StringArgument::getString);
         boolean success = load(name, source::sendFailure);
         return success ? 1 : 0;
     }
@@ -303,7 +304,7 @@ public class BotCommand {
         BotCommand.BOT_INFO.map.put(
             name, new BotInfo(
                 name,
-                StringArgumentType.getString(context, "desc"),
+                StringArgument.getString(context, "desc"),
                 player.position(),
                 player.getRotationVector(),
                 player.level().dimension(),
@@ -319,7 +320,7 @@ public class BotCommand {
 
     private static int remove(CommandContext<CommandSourceStack> context) {
         BOT_INFO.init(context);
-        String name = StringArgumentType.getString(context, "player");
+        String name = StringArgument.getString(context, "player");
         BotInfo remove = BotCommand.BOT_INFO.map.remove(name);
         if (remove == null) {
             context.getSource().sendFailure(TranslationUtil.trans("silicone_dolls.commands.tips.not_exist", name));
@@ -334,7 +335,7 @@ public class BotCommand {
         BOT_GROUP_INFO.init(context);
         BOT_INFO.init(context);
         CommandSourceStack source = context.getSource();
-        String groupName = StringArgumentType.getString(context, "group");
+        String groupName = StringArgument.getString(context, "group");
         if (!BOT_GROUP_INFO.map.containsKey(groupName)) {
             source.sendFailure(TranslationUtil.trans("silicone_dolls.commands.tips.group_not_found", groupName));
             return true;
@@ -354,10 +355,10 @@ public class BotCommand {
 
     private static int groupInfo(CommandContext<CommandSourceStack> context) {
         if (groupInit(context)) return 0;
-        String groupName = StringArgumentType.getString(context, "group");
+        String groupName = StringArgument.getString(context, "group");
         int page;
         try {
-            page = IntegerArgumentType.getInteger(context, "page");
+            page = IntegerArgument.getInteger(context, "page");
         } catch (IllegalArgumentException ignored) {
             page = 1;
         }
@@ -385,7 +386,7 @@ public class BotCommand {
     private static int groupUnloadBot(CommandContext<CommandSourceStack> context) {
         if (groupInit(context)) return 0;
         CommandSourceStack source = context.getSource();
-        String groupName = StringArgumentType.getString(context, "group");
+        String groupName = StringArgument.getString(context, "group");
         List<String> botNames = BOT_GROUP_INFO.map.get(groupName).bots;
         for (String botName : botNames) {
             ServerPlayer player = source.getServer().getPlayerList().getPlayerByName(botName);
@@ -400,7 +401,7 @@ public class BotCommand {
         BOT_GROUP_INFO.init(context);
         BOT_INFO.init(context);
         CommandSourceStack source = context.getSource();
-        String groupName = StringArgumentType.getString(context, "group");
+        String groupName = StringArgument.getString(context, "group");
         if (!BOT_GROUP_INFO.map.containsKey(groupName)) {
             source.sendFailure(TranslationUtil.trans("silicone_dolls.commands.tips.group_not_found", groupName));
             return 0;
@@ -423,8 +424,8 @@ public class BotCommand {
     private static int groupRemoveBot(CommandContext<CommandSourceStack> context) {
         BOT_GROUP_INFO.init(context);
         CommandSourceStack source = context.getSource();
-        String groupName = StringArgumentType.getString(context, "group");
-        String botName = StringArgumentType.getString(context, "bot");
+        String groupName = StringArgument.getString(context, "group");
+        String botName = StringArgument.getString(context, "bot");
         if (!BOT_GROUP_INFO.map.containsKey(groupName)) {
             source.sendFailure(TranslationUtil.trans("silicone_dolls.commands.tips.group_not_found", groupName));
             return 0;
@@ -445,8 +446,8 @@ public class BotCommand {
         BOT_GROUP_INFO.init(context);
         BOT_INFO.init(context);
         CommandSourceStack source = context.getSource();
-        String groupName = StringArgumentType.getString(context, "group");
-        String botName = StringArgumentType.getString(context, "bot");
+        String groupName = StringArgument.getString(context, "group");
+        String botName = StringArgument.getString(context, "bot");
         if (!BOT_INFO.map.containsKey(botName)) {
             source.sendFailure(TranslationUtil.trans("silicone_dolls.commands.tips.bot_not_found", botName));
 
@@ -471,7 +472,7 @@ public class BotCommand {
     private static int groupCreate(CommandContext<CommandSourceStack> context) {
         BOT_GROUP_INFO.init(context);
         CommandSourceStack source = context.getSource();
-        String groupName = StringArgumentType.getString(context, "name");
+        String groupName = StringArgument.getString(context, "name");
         if (BOT_GROUP_INFO.map.containsKey(groupName)) {
             source.sendFailure(TranslationUtil.trans("silicone_dolls.commands.tips.group_already_exists", groupName));
             return 0;
@@ -484,7 +485,7 @@ public class BotCommand {
 
     private static int groupRemove(CommandContext<CommandSourceStack> context) {
         BOT_GROUP_INFO.init(context);
-        String name = StringArgumentType.getString(context, "name");
+        String name = StringArgument.getString(context, "name");
         BotGroupInfo remove = BotCommand.BOT_GROUP_INFO.map.remove(name);
         if (remove == null) {
             context.getSource().sendFailure(TranslationUtil.trans("silicone_dolls.commands.tips.group_not_exists", name));
@@ -499,7 +500,7 @@ public class BotCommand {
         BOT_GROUP_INFO.init(context);
         int page;
         try {
-            page = IntegerArgumentType.getInteger(context, "page");
+            page = IntegerArgument.getInteger(context, "page");
         } catch (IllegalArgumentException ignored) {
             page = 1;
         }

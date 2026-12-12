@@ -17,10 +17,12 @@ import net.minecraft.network.protocol.game.ClientboundRotateHeadPacket;
 import net.minecraft.server.MinecraftServer;
 import net.minecraft.server.level.ClientInformation;
 import net.minecraft.server.level.ServerLevel;
+import net.minecraft.server.network.ClientDebugInfo;
 import net.minecraft.server.network.CommonListenerCookie;
 import net.minecraft.world.entity.ai.attributes.AttributeInstance;
 import net.minecraft.world.entity.ai.attributes.Attributes;
 import net.minecraft.world.entity.player.Player;
+import net.neoforged.neoforge.network.connection.ConnectionType;
 import org.jetbrains.annotations.NotNull;
 
 import java.util.Map;
@@ -48,10 +50,9 @@ public class FakePlayerResident {
         server.execute(() -> {
             GameProfile current = finalGameprofile;
             FakePlayer playerMPFake = FakePlayer.create(server, server.overworld(), current, ClientInformation.createDefault(), false);
-            //noinspection deprecation
             server.getPlayerList().placeNewPlayer(
                 new FakeClientConnection(PacketFlow.SERVERBOUND), playerMPFake,
-                new CommonListenerCookie(current, 0, playerMPFake.clientInformation(), false)
+                new CommonListenerCookie(current, 0, playerMPFake.clientInformation(), false, new ClientDebugInfo(), ConnectionType.OTHER)
             );
             playerMPFake.setHealth(20.0F);
             AttributeInstance attribute = playerMPFake.getAttribute(Attributes.STEP_HEIGHT);
