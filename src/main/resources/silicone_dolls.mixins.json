@@ -12,6 +12,7 @@
     "PlayerListMixin",
     "PlayerMixin",
     "ServerConfigurationPacketListenerImplMixin",
+    "ServerLevelMixin",
     "ServerPlayerMixin",
     "AbstractContainerMenuAccessor",
     "ChestMenuMixin",
