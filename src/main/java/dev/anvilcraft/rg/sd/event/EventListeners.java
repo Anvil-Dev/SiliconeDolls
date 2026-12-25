@@ -166,4 +166,27 @@ public class EventListeners {
             }
         }));
     }
+
+    @SubscribeEvent
+    public static void onItemPickup(net.neoforged.neoforge.event.entity.player.ItemEntityPickupEvent.@NotNull Pre event) {
+        if (!(event.getPlayer() instanceof FakePlayer fake)) return;
+        String mode = SiliconeDollsServerRules.fakePlayerPickUpController;
+        if ("NONE".equals(mode)) {
+            event.setCanPickup(net.minecraft.util.TriState.FALSE);
+        } else if ("NON_FULL".equals(mode)) {
+            var inv = fake.getInventory();
+            if (inv.getFreeSlot() == -1 && inv.getSlotWithRemainingSpace(event.getItemEntity().getItem()) == -1) {
+                event.setCanPickup(net.minecraft.util.TriState.FALSE);
+            }
+        }
+    }
+
+    @SubscribeEvent
+    public static void onNameFormat(PlayerEvent.@NotNull NameFormat event) {
+        if (!(event.getEntity() instanceof FakePlayer fake)) return;
+        net.minecraft.network.chat.Component styled = FakePlayer.formatFancyName(fake.getGameProfile().name());
+        if (styled != null) {
+            event.setDisplayname(styled);
+        }
+    }
 }

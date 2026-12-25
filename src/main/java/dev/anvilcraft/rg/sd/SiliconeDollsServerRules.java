@@ -133,4 +133,67 @@ public class SiliconeDollsServerRules {
         validator = RGValidator.BooleanValidator.class
     )
     public static boolean fakePlayerExcludeSleepCount = false;
+
+    @Rule(
+        allowed = {"true", "false"},
+        categories = SiliconeDolls.MODID,
+        validator = RGValidator.BooleanValidator.class
+    )
+    public static boolean fakePlayerTicksLikeRealPlayer = false;
+
+    @Rule(
+        allowed = {"true", "false"},
+        categories = SiliconeDolls.MODID,
+        validator = RGValidator.BooleanValidator.class
+    )
+    public static boolean fakePlayerRemoteSpawning = true;
+
+    @Rule(
+        allowed = {"true", "false"},
+        categories = SiliconeDolls.MODID,
+        validator = RGValidator.BooleanValidator.class
+    )
+    public static boolean fakePlayerNoScoreboardCounter = false;
+
+    public static class FakePlayerPickUpValidator extends RGValidator.StringInSetValidator {
+        @Override
+        public Set<String> getSet() {
+            return Set.of("ALL", "NONE", "NON_FULL");
+        }
+    }
+
+    @Rule(
+        allowed = {"ALL", "NONE", "NON_FULL"},
+        categories = SiliconeDolls.MODID,
+        validator = FakePlayerPickUpValidator.class
+    )
+    public static String fakePlayerPickUpController = "ALL";
+
+    @Rule(
+        allowed = {"true", "false"},
+        categories = SiliconeDolls.MODID,
+        validator = RGValidator.BooleanValidator.class
+    )
+    public static boolean fakePlayerDefaultSurvivalMode = false;
+
+    @Rule(
+        allowed = {"true", "false"},
+        categories = SiliconeDolls.MODID,
+        validator = RGValidator.BooleanValidator.class
+    )
+    public static boolean fakePlayerUseOfflinePlayerUUID = false;
+
+    public static class FancyFakePlayerNameValidator extends RGValidator.StringInSetValidator {
+        @Override
+        public Set<String> getSet() {
+            return Set.of("none", "aqua", "gold", "green", "gray", "light_purple");
+        }
+    }
+
+    @Rule(
+        allowed = {"none", "aqua", "gold", "green", "gray", "light_purple"},
+        categories = SiliconeDolls.MODID,
+        validator = FancyFakePlayerNameValidator.class
+    )
+    public static String fancyFakePlayerName = "none";
 }

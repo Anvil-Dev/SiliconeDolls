@@ -103,5 +103,26 @@
   "silicone_dolls.rolling_gate.rule.fake_player_spawn_no_knockback.desc": "Remove the knockback, burning time and falling distance when fake players respawning",
 
   "silicone_dolls.rolling_gate.rule.fake_player_exclude_sleep_count": "Fake Player Exclude Sleep Count",
-  "silicone_dolls.rolling_gate.rule.fake_player_exclude_sleep_count.desc": "Exclude fake players from the player sleeping percentage counting"
+  "silicone_dolls.rolling_gate.rule.fake_player_exclude_sleep_count.desc": "Exclude fake players from the player sleeping percentage counting",
+
+  "silicone_dolls.rolling_gate.rule.fake_player_ticks_like_real_player": "Fake Player Ticks Like Real Player",
+  "silicone_dolls.rolling_gate.rule.fake_player_ticks_like_real_player.desc": "Ensure fake players update chunk movement, position, hunger, effects, and cooldowns every tick like real players",
+
+  "silicone_dolls.rolling_gate.rule.fake_player_remote_spawning": "Fake Player Remote Spawning",
+  "silicone_dolls.rolling_gate.rule.fake_player_remote_spawning.desc": "Allow non-OP players to spawn fake players at remote coordinates or dimensions",
+
+  "silicone_dolls.rolling_gate.rule.fake_player_no_scoreboard_counter": "Fake Player No Scoreboard Counter",
+  "silicone_dolls.rolling_gate.rule.fake_player_no_scoreboard_counter.desc": "Prevent fake players from incrementing scoreboard stat objectives",
+
+  "silicone_dolls.rolling_gate.rule.fake_player_pick_up_controller": "Fake Player Pick Up Controller",
+  "silicone_dolls.rolling_gate.rule.fake_player_pick_up_controller.desc": "Control fake player item pickup behavior (ALL, NONE, or NON_FULL)",
+
+  "silicone_dolls.rolling_gate.rule.fake_player_default_survival_mode": "Fake Player Default Survival Mode",
+  "silicone_dolls.rolling_gate.rule.fake_player_default_survival_mode.desc": "Spawn fake players in Survival mode by default even when summoned by Creative/OP players",
+
+  "silicone_dolls.rolling_gate.rule.fake_player_use_offline_player_uuid": "Fake Player Use Offline UUID",
+  "silicone_dolls.rolling_gate.rule.fake_player_use_offline_player_uuid.desc": "Always derive offline player UUIDs consistently for fake players",
+
+  "silicone_dolls.rolling_gate.rule.fancy_fake_player_name": "Fancy Fake Player Name",
+  "silicone_dolls.rolling_gate.rule.fancy_fake_player_name.desc": "Format fake player display and tab-list names with a colored [Bot] prefix"
 }

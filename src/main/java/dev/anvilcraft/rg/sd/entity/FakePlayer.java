@@ -81,7 +81,9 @@ public class FakePlayer extends ServerPlayer {
         boolean flying,
         @NotNull Consumer<FakePlayer> callback
     ) {
-        GameProfile gameprofile = server.services().profileResolver().fetchByName(username).orElse(null);
+        GameProfile gameprofile = SiliconeDollsServerRules.fakePlayerUseOfflinePlayerUUID
+            ? new GameProfile(UUIDUtil.createOfflinePlayerUUID(username), username)
+            : server.services().profileResolver().fetchByName(username).orElse(null);
         if (gameprofile == null) {
             if (!SiliconeDollsServerRules.allowSpawningOfflinePlayers) {
                 return false;
@@ -194,7 +196,7 @@ public class FakePlayer extends ServerPlayer {
     public void tick() {
         MinecraftServer server1 = this.level().getServer();
         if (server1 == null) return;
-        if (server1.getTickCount() % 10 == 0) {
+        if (SiliconeDollsServerRules.fakePlayerTicksLikeRealPlayer || server1.getTickCount() % 10 == 0) {
             this.connection.resetPosition();
             //noinspection resource
             this.level().getChunkSource().move(this);
@@ -204,6 +206,36 @@ public class FakePlayer extends ServerPlayer {
             this.doTick();
         } catch (NullPointerException ignored) {
         }
+    }
+
+    @Override
+    public void awardStat(@NotNull net.minecraft.stats.Stat<?> stat, int increment) {
+        if (SiliconeDollsServerRules.fakePlayerNoScoreboardCounter) {
+            return;
+        }
+        super.awardStat(stat, increment);
+    }
+
+    @Override
+    public Component getTabListDisplayName() {
+        Component styled = formatFancyName(this.getGameProfile().name());
+        return styled != null ? styled : super.getTabListDisplayName();
+    }
+
+    public static Component formatFancyName(@NotNull String name) {
+        String mode = SiliconeDollsServerRules.fancyFakePlayerName;
+        if (mode == null || mode.equals("none")) {
+            return null;
+        }
+        net.minecraft.ChatFormatting color = switch (mode) {
+            case "aqua" -> net.minecraft.ChatFormatting.AQUA;
+            case "gold" -> net.minecraft.ChatFormatting.GOLD;
+            case "green" -> net.minecraft.ChatFormatting.GREEN;
+            case "gray" -> net.minecraft.ChatFormatting.GRAY;
+            case "light_purple" -> net.minecraft.ChatFormatting.LIGHT_PURPLE;
+            default -> net.minecraft.ChatFormatting.AQUA;
+        };
+        return Component.literal("[Bot] ").withStyle(color).append(Component.literal(name).withStyle(net.minecraft.ChatFormatting.WHITE));
     }
 
     private void shakeOff() {

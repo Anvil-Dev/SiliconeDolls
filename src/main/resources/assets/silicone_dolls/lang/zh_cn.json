@@ -103,5 +103,26 @@
   "silicone_dolls.rolling_gate.rule.fake_player_spawn_no_knockback.desc": "假玩家生成时不会保留上一次的击退、着火时间，摔落距离",
 
   "silicone_dolls.rolling_gate.rule.fake_player_exclude_sleep_count": "假玩家不计入睡眠比例",
-  "silicone_dolls.rolling_gate.rule.fake_player_exclude_sleep_count.desc": "将假玩家从玩家睡眠比例 (players_sleeping_percentage) 计数中剔除"
+  "silicone_dolls.rolling_gate.rule.fake_player_exclude_sleep_count.desc": "将假玩家从玩家睡眠比例 (players_sleeping_percentage) 计数中剔除",
+
+  "silicone_dolls.rolling_gate.rule.fake_player_ticks_like_real_player": "假玩家同步真实玩家刻更新",
+  "silicone_dolls.rolling_gate.rule.fake_player_ticks_like_real_player.desc": "使假玩家每刻像真实玩家一样同步区块位置、饥饿值、药水效果与冷却时间",
+
+  "silicone_dolls.rolling_gate.rule.fake_player_remote_spawning": "允许远程召唤假玩家",
+  "silicone_dolls.rolling_gate.rule.fake_player_remote_spawning.desc": "允许非管理员玩家在远程坐标或其他维度召唤假玩家",
+
+  "silicone_dolls.rolling_gate.rule.fake_player_no_scoreboard_counter": "假玩家不计入计分板统计",
+  "silicone_dolls.rolling_gate.rule.fake_player_no_scoreboard_counter.desc": "阻止假玩家触发计分板统计数据增长",
+
+  "silicone_dolls.rolling_gate.rule.fake_player_pick_up_controller": "假玩家拾取控制",
+  "silicone_dolls.rolling_gate.rule.fake_player_pick_up_controller.desc": "控制假玩家拾取掉落物的策略（ALL 全部 / NONE 禁止 / NON_FULL 仅背包未满）",
+
+  "silicone_dolls.rolling_gate.rule.fake_player_default_survival_mode": "假玩家默认生存模式",
+  "silicone_dolls.rolling_gate.rule.fake_player_default_survival_mode.desc": "即使由创造模式或管理员召唤，假玩家也默认以生存模式生成",
+
+  "silicone_dolls.rolling_gate.rule.fake_player_use_offline_player_uuid": "假玩家始终使用离线 UUID",
+  "silicone_dolls.rolling_gate.rule.fake_player_use_offline_player_uuid.desc": "为假玩家始终生成一致的离线玩家 UUID",
+
+  "silicone_dolls.rolling_gate.rule.fancy_fake_player_name": "假玩家炫彩名称",
+  "silicone_dolls.rolling_gate.rule.fancy_fake_player_name.desc": "为假玩家的显示名称与 Tab 列表名称添加彩色 [Bot] 前缀"
 }

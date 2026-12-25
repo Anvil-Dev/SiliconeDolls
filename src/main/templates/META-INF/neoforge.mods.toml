@@ -30,6 +30,13 @@ side = "BOTH"
 [[dependencies."${mod_id}"]]
 modId = "rolling_gate"
 type = "required"
-versionRange = "[1.1.0,)"
+versionRange = "[1.2.0,)"
+ordering = "NONE"
+side = "BOTH"
+
+[[dependencies."${mod_id}"]]
+modId = "anvillib"
+type = "required"
+versionRange = "[2.0.0,)"
 ordering = "NONE"
 side = "BOTH"

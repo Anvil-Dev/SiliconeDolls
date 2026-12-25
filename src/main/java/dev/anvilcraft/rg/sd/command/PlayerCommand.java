@@ -289,10 +289,21 @@ public class PlayerCommand {
             }
         });
         ServerPlayer player = source.getPlayer();
-        if (gameMode == null)
-            gameMode = player == null ? GameType.CREATIVE : player.gameMode.getGameModeForPlayer();
+        boolean isRemote = player != null && (level != player.level() || player.position().distanceToSqr(pos) > 256.0);
+        if (isRemote && !SiliconeDollsServerRules.fakePlayerRemoteSpawning
+            && !CommandPermissionLevels.LEVEL_GAMEMASTERS.check(source.permissions())) {
+            source.sendFailure(TranslationUtil.trans("silicone_dolls.commands.tips.no_permission").withStyle(ChatFormatting.RED));
+            return 0;
+        }
+        if (gameMode == null) {
+            if (SiliconeDollsServerRules.fakePlayerDefaultSurvivalMode) {
+                gameMode = GameType.SURVIVAL;
+            } else {
+                gameMode = player == null ? GameType.CREATIVE : player.gameMode.getGameModeForPlayer();
+            }
+        }
         boolean flying = false;
-        if (player != null) flying = player.getAbilities().flying;
+        if (player != null && gameMode != GameType.SURVIVAL) flying = player.getAbilities().flying;
         return FakePlayer.createFake(server, name, pos, facing, level, gameMode, flying) ? 1 : 0;
     }
 
